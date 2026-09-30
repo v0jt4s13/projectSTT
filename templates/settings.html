@@ -61,7 +61,7 @@
             <div class="section-header">
                 <div>
                     <h2>Klucze API dostawców</h2>
-                    <p class="muted">Wymagane zmienne: <code>GROQ_API_KEY</code>, <code>OPENAI_API_KEY</code> — ustaw w pliku <code>.env</code>.</p>
+                    <p class="muted">Wymagane zmienne: <code>GROQ_API_KEY</code>, <code>OPENAI_API_KEY</code> - ustaw w pliku <code>.env</code>.</p>
                 </div>
                 <div class="key-status">
                     {% for provider, status in api_key_status.items() %}
@@ -88,7 +88,7 @@
                       style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <label style="font-size:13px; white-space:nowrap; color:var(--text-muted);">
-                        Ollama (sieć) — URL:
+                        Ollama (sieć) - URL:
                     </label>
                     <input type="url" name="ollama_ip_url"
                            value="{{ api_key_status.ollama_ip.value if api_key_status.ollama_ip else '' }}"
@@ -113,7 +113,7 @@
             </div>
             <div class="section-body">
                 <div id="new-key-banner" style="display:none; margin-bottom:12px; padding:12px 14px; border:1px solid rgba(16,185,129,0.3); border-radius:8px;">
-                    <div style="font-size:12px; color:var(--green); font-weight:700; margin-bottom:6px;">Nowy klucz API — skopiuj teraz, nie zostanie pokazany ponownie</div>
+                    <div style="font-size:12px; color:var(--green); font-weight:700; margin-bottom:6px;">Nowy klucz API - skopiuj teraz, nie zostanie pokazany ponownie</div>
                     <div style="display:flex; align-items:flex-start; gap:8px;flex-direction: column;">
                         <code id="new-key-value" style="flex:1; font-size:13px; word-break:break-all; color:var(--text-primary); background:var(--bg-control); padding:8px 10px; border-radius:6px;"></code>
                         <button class="btn" onclick="copyNewKey()" style="flex-shrink:0;">Kopiuj</button>
@@ -388,7 +388,7 @@
                         {% endfor %}
                     </tbody>
                 </table>
-                <p class="muted" style="margin-top:10px; font-size:11px;">Wyszarzone — model nie dodany do listy aktywnych. Dodaj go w sekcji „Aktywuj model".</p>
+                <p class="muted" style="margin-top:10px; font-size:11px;">Wyszarzone - model nie dodany do listy aktywnych. Dodaj go w sekcji „Aktywuj model".</p>
 
                 <p style="margin-top:20px; margin-bottom:8px; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--text-muted);">Modele audio (USD / minutę)</p>
                 <table style="width:100%; border-collapse:collapse; font-size:13px;">
@@ -833,7 +833,7 @@ function renderApiKeys(keys) {
             '<td data-label="Nazwa">' + escHtml(k.name) + '</td>' +
             '<td data-label="Domena">' + domainCell + '</td>' +
             '<td data-label="Utworzono" class="mono" style="font-size:12px;">' + (k.created_at || '').slice(0, 16) + '</td>' +
-            '<td data-label="Ostatnie użycie" class="mono" style="font-size:12px;">' + (k.last_used_at ? k.last_used_at.slice(0, 16) : '—') + '</td>' +
+            '<td data-label="Ostatnie użycie" class="mono" style="font-size:12px;">' + (k.last_used_at ? k.last_used_at.slice(0, 16) : '-') + '</td>' +
             '<td data-label=""><button onclick="deleteApiKey(' + k.id + ', this)" class="delete-api-key" title="Usuń">✕</button></td>';
         tbody.appendChild(tr);
     });

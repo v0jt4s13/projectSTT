@@ -474,6 +474,7 @@ def compute_token_summary(usage_record_lists):
     total_input = 0
     total_output = 0
     cost_usd = 0.0
+    model_pricing = get_effective_model_pricing()
     for records in usage_record_lists:
         for rec in (records or []):
             inp  = int(rec.get("input_tokens")  or 0)
@@ -482,8 +483,8 @@ def compute_token_summary(usage_record_lists):
             total_input  += inp
             total_output += out
             if inp or out:
-                pricing_key = resolve_pricing_key(rec.get("model") or "")
-                pricing = get_effective_model_pricing().get(pricing_key) if pricing_key else None
+                pricing_key = resolve_pricing_key(rec.get("model") or "", model_pricing)
+                pricing = model_pricing.get(pricing_key) if pricing_key else None
                 if pricing:
                     cost_usd += inp * pricing["input"] / 1_000_000
                     cost_usd += out * pricing["output"] / 1_000_000
@@ -1121,7 +1122,7 @@ def _assert_safe_url(url):
     except socket.gaierror:
         raise ValueError(f"Nie można rozwiązać nazwy hosta: {hostname}")
     if any(ip in net for net in _PRIVATE_NETWORKS) or ip.is_loopback or ip.is_reserved:
-        raise ValueError(f"Adres URL wskazuje na wewnętrzną sieć — niedozwolone")
+        raise ValueError(f"Adres URL wskazuje na wewnętrzną sieć - niedozwolone")
 
 def _assert_youtube_url(url):
     if not _YOUTUBE_RE.match(url):
@@ -1235,7 +1236,7 @@ def build_audio_notes_prompt(raw_text, mode='full', custom_prompt_text=''):
 
         # raw_text_prompt = "Na podstawie dostarczonych materiałów, przygotuj zwięzłą i angażującą rolkę wideo (Reel) na YouTube lub wskazaną platformę.\n"
         # "Rolka powinna mieć do 30 sekund długości lub do wskazanej w transkrypcji długości i zawierać najważniejsze, najbardziej interesujące lub zaskakujące informacje z tekstu. \n"
-        # "Skup się na tym, co może przyciągnąć uwagę widzów. Na konic zachęć ich do dalszego zgłębiania tematu. Nie ograniczaj się do prostego streszczenia — poszukaj unikalnych, intrygujących fragmentów, które wyróżniają się w tekście.\n"
+        # "Skup się na tym, co może przyciągnąć uwagę widzów. Na konic zachęć ich do dalszego zgłębiania tematu. Nie ograniczaj się do prostego streszczenia - poszukaj unikalnych, intrygujących fragmentów, które wyróżniają się w tekście.\n"
         # "Odpowiedz wyłącznie gotowym scenariuszem rolki, bez żadnych dodatkowych wstępów, komentarzy czy wyjaśnień. Użyj języka polskiego i formatu, który łatwo można przekształcić w dynamiczną, wizualnie atrakcyjną rolkę wideo.\n"
         # "Dołącz do textu adresy url możliwych do wykorzystania obrazów lub grafik pochodzących z dostarczonych źródeł.\n"
         return (
@@ -1264,17 +1265,17 @@ def build_audio_notes_prompt(raw_text, mode='full', custom_prompt_text=''):
             "Przeczytaj uważnie poniższy tekst i na jego podstawie wygeneruj gotowy, "
             "wysokiej jakości prompt w języku polskim, który użytkownik może wkleić bezpośrednio do dowolnego modelu AI.\n\n"
             "Wygenerowany prompt MUSI:\n"
-            "1. Zawierać **precyzyjnie sformułowane pytanie lub zadanie** wynikające z treści tekstu — "
+            "1. Zawierać **precyzyjnie sformułowane pytanie lub zadanie** wynikające z treści tekstu - "
             "tak, aby model AI wiedział dokładnie, czego oczekujesz.\n"
             "2. Zawierać sekcję **KONTEKST** z najważniejszymi informacjami wyciągniętymi z tekstu "
             "(minimum faktów niezbędnych do udzielenia wartościowej odpowiedzi).\n"
-            "3. Zawierać sekcję **MUST-HAVE ŹRÓDŁA** — listę konkretnych typów źródeł lub serwisów, "
+            "3. Zawierać sekcję **MUST-HAVE ŹRÓDŁA** - listę konkretnych typów źródeł lub serwisów, "
             "które model POWINIEN przeszukać lub uwzględnić, aby odpowiedź była wiarygodna i aktualna. "
             "Dobierz źródła odpowiednio do tematu tekstu (np. bazy naukowe, serwisy informacyjne, "
             "oficjalne strony instytucji, repozytoria kodu, encyklopedie, fora branżowe itp.).\n"
             "4. Być sformatowany czytelnie dla modelu: używaj nagłówków Markdown (###), "
             "list punktowanych i pogrubień tam, gdzie zwiększają przejrzystość.\n\n"
-            "Zwróć WYŁĄCZNIE gotowy prompt — bez żadnego wstępu, komentarza ani wyjaśnienia z Twojej strony.\n\n"
+            "Zwróć WYŁĄCZNIE gotowy prompt - bez żadnego wstępu, komentarza ani wyjaśnienia z Twojej strony.\n\n"
             f"Tekst źródłowy:\n{raw_text}"
         )
     if mode == 'summary':
@@ -1298,10 +1299,10 @@ def build_audio_notes_prompt(raw_text, mode='full', custom_prompt_text=''):
             "Jesteś profesjonalnym asystentem. Przeczytaj poniższy tekst "
             "i wypisz LISTĘ NAJWAŻNIEJSZYCH PUNKTÓW w języku polskim. "
             "Każdy punkt zacznij od myślnika (-). Wypisz od 5 do 10 kluczowych punktów. "
-            "Odpowiedz TYLKO listą — bez wstępu i komentarzy.\n\n"
+            "Odpowiedz TYLKO listą - bez wstępu i komentarzy.\n\n"
             f"Tekst:\n{raw_text}"
         )
-    # mode == 'full' — domyślny pełny prompt
+    # mode == 'full' - domyślny pełny prompt
     # print(f"[build_audio_notes_prompt] START => raw_text len: {len(raw_text)}")
 
     how_to_use_web_search_prompt = """Jeśli odpowiedź może być udzielona na podstawie transkrypcji i nie wymaga użycia źródeł zewnętrznych, jasno to zaznacz.
@@ -1329,7 +1330,7 @@ Na końcu udzielonej odpowiedzi wypisz adresy url, na podstawie których został
         "### NAJWAŻNIEJSZE PUNKTY\n"
         "Kluczowe informacje i wątki wypisane od myślników.\n\n"
         "### LISTA ZADAŃ DO WYKONANIA\n"
-        "Zadania i akcje do podjęcia (jeśli wspomniano); jeśli brak — napisz: Brak zadań.\n\n"
+        "Zadania i akcje do podjęcia (jeśli wspomniano); jeśli brak - napisz: Brak zadań.\n\n"
         "### PROMPT DO SPRAWDZENIA AUTENTYCZNOŚCI\n"
         "Na podstawie treści napisz gotowy prompt weryfikacyjny w poniższym formacie JSON:\n"
         f"{verification_json_format}\n\n"
@@ -1347,7 +1348,7 @@ Na końcu udzielonej odpowiedzi wypisz adresy url, na podstawie których został
     #     "Notatka MUSI składać się z trzech wyraźnych sekcji, w poniższej kolejności:\n"
     #     "1. KRÓTKIE PODSUMOWANIE (2-4 zdania wyjaśniające esencję nagrania).\n"
     #     "2. NAJWAŻNIEJSZE PUNKTY (kluczowe informacje i wątki wypisane od myślników).\n"
-    #     "3. LISTA ZADAŃ DO WYKONANIA - Zadania i akcje do podjęcia (jeśli wspomniano); jeśli brak — napisz: Brak zadań.\n"
+    #     "3. LISTA ZADAŃ DO WYKONANIA - Zadania i akcje do podjęcia (jeśli wspomniano); jeśli brak - napisz: Brak zadań.\n"
     #     "4. Jeśli treść zawiera twierdzenia faktograficzne wymagające weryfikacji, dodaj sekcję "
     #     "'PROMPT DO SPRAWDZENIA AUTENTYCZNOŚCI'. W tej sekcji opisz, jak przeszukać internet "
     #     "i jakie źródła porównać, aby potwierdzić, czy tekst jest autentyczny i nie jest fake newsem.\n"
@@ -1365,7 +1366,7 @@ Na końcu udzielonej odpowiedzi wypisz adresy url, na podstawie których został
     #     "### NAJWAŻNIEJSZE PUNKTY\n"
     #     "Kluczowe informacje i wątki wypisane od myślników.\n\n"
     #     "### LISTA ZADAŃ DO WYKONANIA\n"
-    #     "Zadania i akcje do podjęcia (jeśli wspomniano); jeśli brak — napisz: Brak zadań.\n\n"
+    #     "Zadania i akcje do podjęcia (jeśli wspomniano); jeśli brak - napisz: Brak zadań.\n\n"
     #     "### PROMPT DO SPRAWDZENIA AUTENTYCZNOŚCI\n"
     #     "Masz dostęp do narzędzia web_search. Używaj go wtedy, gdy pytanie wymaga aktualnych, "
     #     "zewnętrznych lub weryfikowalnych informacji spoza transkrypcji. Jeśli odpowiedź wynika "
@@ -1378,7 +1379,7 @@ Na końcu udzielonej odpowiedzi wypisz adresy url, na podstawie których został
     #     "(2) zapytania do YouTube, wyszukiwarek oraz platform o wideo powiązane z tematem, "
     #     "(3) Porównaj informacje na stronach rządowych, zdania ekspertów, tematyczne fora internetowe oraz lokalne przepisy."
     #     '(4) instrukcję jak porównać źródła i ocenić autentyczność>"}\n\n'
-    #     "WAŻNE: Pole prompt musi być jednotematycznym, konkretnym zapytaniem opartym na treści — "
+    #     "WAŻNE: Pole prompt musi być jednotematycznym, konkretnym zapytaniem opartym na treści - "
     #     "nie szablonem ani nie opisem zadania. Cały JSON musi być w jednej linii, bez znaków nowej linii wewnątrz wartości.\n\n"
     #     f"Tekst do przeanalizowania:\n{raw_text}"
     # )
@@ -1866,7 +1867,38 @@ def login():
         
     return render_template('login-page.html')
 
+def get_email_backend():
+    """Zwraca aktywny backend poczty: 'smtp' albo 'console'.
+
+    Gdy SMTP_SERVER nie jest ustawiony, lokalnie używamy backendu konsolowego -
+    treść wiadomości (wraz z kodem i linkiem resetu) trafia do logów procesu,
+    zamiast być wysyłana. Mechanizm działa WYŁĄCZNIE lokalnie: przy
+    FLASK_ENV=production zawsze wymagany jest SMTP.
+    """
+    if _is_production:
+        return 'smtp'
+    override = os.environ.get('EMAIL_BACKEND', '').strip().lower()
+    if override in ('smtp', 'console'):
+        return override
+    return 'smtp' if os.environ.get('SMTP_SERVER', '').strip() else 'console'
+
+
+def _send_email_to_console(to_address, subject, body_text):
+    """Wypisuje wiadomość w logach serwera zamiast ją wysyłać (tryb lokalny)."""
+    line = '=' * 72
+    app.logger.info(
+        "\n%s\n[EMAIL - backend: console (brak SMTP_SERVER, tryb lokalny)]\n"
+        "To:      %s\nSubject: %s\n%s\n%s\n%s",
+        line, to_address, subject, '-' * 72, body_text, line
+    )
+
+
 def send_email(to_address, subject, body_text):
+    """Wysyła wiadomość. Zwraca użyty backend: 'smtp' albo 'console'."""
+    if get_email_backend() == 'console':
+        _send_email_to_console(to_address, subject, body_text)
+        return 'console'
+
     smtp_server   = os.environ.get('SMTP_SERVER', '').strip()
     smtp_port     = int(os.environ.get('SMTP_PORT', '465') or '465')
     smtp_user     = os.environ.get('SMTP_USER', '').strip()
@@ -1890,6 +1922,7 @@ def send_email(to_address, subject, body_text):
             srv.starttls(context=ctx)
             srv.login(smtp_user, smtp_password)
             srv.sendmail(sender_email, to_address, msg.as_bytes())
+    return 'smtp'
 
 
 def log_app_error(user_email, category, message, detail=None, level='error'):
@@ -1932,12 +1965,14 @@ def reset_password_request():
             )
             conn.commit()
             conn.close()
+            verify_url = url_for('reset_password_verify', email=email, _external=True)
             try:
-                send_email(
+                backend = send_email(
                     email,
                     "Kod weryfikacyjny – reset hasła STT",
                     f"Twój jednorazowy kod weryfikacyjny:\n\n  {code}\n\n"
                     f"Kod jest ważny przez 10 minut.\n\n"
+                    f"Link do wpisania kodu:\n  {verify_url}\n\n"
                     f"Jeśli nie prosiłeś(-aś) o reset hasła, zignoruj tę wiadomość."
                 )
             except Exception as exc:
@@ -1945,6 +1980,15 @@ def reset_password_request():
                 log_app_error(email, 'smtp', 'Błąd wysyłania e-maila z kodem resetowania hasła', str(exc))
                 flash('Błąd wysyłania e-maila. Sprawdź konfigurację SMTP.', 'danger')
                 return render_template('reset-password.html')
+
+            if backend == 'console':
+                # tylko lokalnie: developer kopiuje kod/link prosto z terminala
+                flash(
+                    f'Tryb lokalny (brak SMTP): link do resetu i kod '
+                    f'zostały wypisane w logach serwera.',
+                    'warning'
+                )
+                return redirect(url_for('reset_password_verify', email=email))
         else:
             conn.close()
 
@@ -2315,6 +2359,7 @@ def usage_history():
         today_d = datetime.now(timezone.utc).date()
         totals = _eb(); today_b = _eb(); last7 = _eb(); last30 = _eb()
         by_day = {}; by_model = {}; by_op = {}
+        model_pricing = get_effective_model_pricing()
 
         for rec in records:
             inp  = int(rec.get("input_tokens")  or 0)
@@ -2323,8 +2368,8 @@ def usage_history():
             model = (rec.get("model") or "unknown").strip()
             op    = (rec.get("operation") or "unknown").strip()
             if inp or out:
-                pk = resolve_pricing_key(model)
-                pricing = get_effective_model_pricing().get(pk, {}) if pk else {}
+                pk = resolve_pricing_key(model, model_pricing)
+                pricing = model_pricing.get(pk, {}) if pk else {}
                 cost = (inp * pricing.get("input", 0) + out * pricing.get("output", 0)) / 1_000_000
             elif secs:
                 cost = get_audio_cost(model, secs)
@@ -2551,7 +2596,7 @@ def update_pricing_route():
     changes = []
     new_overrides = dict(current_overrides)
 
-    for model_key in MODEL_PRICING:
+    for model_key, old_price in effective.items():
         # LiteLLM may use bare name, openai/ prefix, or groq/ prefix
         litellm_entry = None
         for candidate in [model_key, f'openai/{model_key}', f'groq/{model_key}']:
@@ -2568,8 +2613,8 @@ def update_pricing_route():
 
         new_input  = round(float(inp_per_tok) * 1_000_000, 4)
         new_output = round(float(out_per_tok) * 1_000_000, 4)
-        old_input  = effective.get(model_key, MODEL_PRICING[model_key])['input']
-        old_output = effective.get(model_key, MODEL_PRICING[model_key])['output']
+        old_input  = old_price['input']
+        old_output = old_price['output']
 
         if abs(new_input - old_input) > 0.001 or abs(new_output - old_output) > 0.001:
             changes.append({
@@ -2704,7 +2749,7 @@ def update_ollama_ip_url():
         return redirect(url_for('login'))
     url = request.form.get('ollama_ip_url', '').strip().rstrip('/')
     if url and not url.startswith(('http://', 'https://')):
-        flash('Nieprawidłowy URL — musi zaczynać się od http:// lub https://', 'danger')
+        flash('Nieprawidłowy URL - musi zaczynać się od http:// lub https://', 'danger')
         return redirect(url_for('settings'))
     write_env_var('OLLAMA_IP_URL', url)
     if url:
@@ -3154,7 +3199,7 @@ def api_youtube_transcribe():
             file_path = youtube_download["file_path"]
 
         if yt_transcript:
-            # Ścieżka przez Transcript API — brak STT, tylko notatki
+            # Ścieżka przez Transcript API - brak STT, tylko notatki
             selected_transcription_model = get_selected_transcription_model(cloud_model_id)
             preferred_provider = selected_transcription_model["provider"] if selected_transcription_model else None
             notatki_ai, notes_model = generate_audio_notes(
@@ -3398,7 +3443,7 @@ def ask_question():
     use_project_chat = False
 
     if project_id:
-        # project path — verify ownership
+        # project path - verify ownership
         cursor.execute("SELECT id FROM projects WHERE id = ? AND user_email = ?", (project_id, user_email))
         if not cursor.fetchone():
             conn.close()
@@ -3998,7 +4043,7 @@ def delete_project(project_id):
         return jsonify({"error": "Brak autoryzacji"}), 401
     conn = sqlite3.connect(DB_FILE)
     cursor = conn.cursor()
-    # odepnij źródła (nie usuwa historii — tylko relację)
+    # odepnij źródła (nie usuwa historii - tylko relację)
     cursor.execute("UPDATE history SET project_id = NULL WHERE project_id = ? AND user_email = ?", (project_id, user_email))
     cursor.execute("DELETE FROM projects WHERE id = ? AND user_email = ?", (project_id, user_email))
     conn.commit()
@@ -4070,7 +4115,7 @@ def remove_project_source(project_id, history_id):
     if not cursor.fetchone():
         conn.close()
         return jsonify({"error": "Nie znaleziono projektu"}), 404
-    # odepnij źródło (nie tworzy nowego projektu — historia zostaje "osierocona")
+    # odepnij źródło (nie tworzy nowego projektu - historia zostaje "osierocona")
     cursor.execute(
         "UPDATE history SET project_id = NULL WHERE id = ? AND project_id = ? AND user_email = ?",
         (history_id, project_id, user_email)
@@ -4223,6 +4268,13 @@ def serve_image(record_id):
 
 
 if __name__ == '__main__':
+    if get_email_backend() == 'console':
+        app.logger.info(
+            "[email] backend: console - brak SMTP_SERVER (tryb lokalny). "
+            "Kody i linki resetu hasła będą wypisywane w tej konsoli."
+        )
+    else:
+        app.logger.info("[email] backend: smtp (%s)", os.environ.get('SMTP_SERVER', '').strip() or 'brak!')
     server_host = '0.0.0.0'
     server_port = get_server_port(host=server_host, default_port=8000)
     debug_mode = os.getenv('FLASK_DEBUG', '0').strip() == '1'

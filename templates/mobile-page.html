@@ -181,7 +181,7 @@
         <div class="mini-player">
             <span class="player-icon">📄</span>
             <div class="player-info">
-                <div class="player-name" id="player-name">—</div>
+                <div class="player-name" id="player-name">-</div>
                 <div class="player-meta" id="player-meta">Brak aktywnego nagrania</div>
             </div>
         </div>
@@ -1030,7 +1030,7 @@
             tf.textContent = 'Brak treści transkrypcji.\nWróć do ekranu głównego i wybierz źródło dźwięku.';
             tf.classList.add('empty');
         }
-        document.getElementById('player-name').textContent = text.trim() ? 'Tekst' : '—';
+        document.getElementById('player-name').textContent = text.trim() ? 'Tekst' : '-';
         document.getElementById('player-meta').textContent = text.trim()
             ? text.length.toLocaleString('pl-PL') + ' znaków' : 'Brak aktywnego nagrania';
         refreshDashCards();
@@ -1423,7 +1423,7 @@
         const tf = document.getElementById('transc-full');
         tf.textContent = 'Brak treści transkrypcji.\nWróć do ekranu głównego i wybierz źródło dźwięku.';
         tf.classList.add('empty');
-        document.getElementById('player-name').textContent = '—';
+        document.getElementById('player-name').textContent = '-';
         document.getElementById('player-meta').textContent = 'Brak aktywnego nagrania';
 
         document.getElementById('notes-model-tag').textContent = '';
@@ -1747,7 +1747,7 @@
         document.getElementById('chat-input').value =
             'Przeanalizuj autentyczność informacji zawartych w tej transkrypcji. ' +
             'Sprawdź fakty i twierdzenia pod kątem wiarygodności. ' +
-            'Odpowiedź podaj zwięźle — przy każdym twierdzeniu podaj adres URL weryfikującego źródła. ' +
+            'Odpowiedź podaj zwięźle - przy każdym twierdzeniu podaj adres URL weryfikującego źródła. ' +
             'Na końcu napisz: „Jeśli chcesz, mogę przygotować bardziej szczegółową analizę."';
         pendingAuthScore = true;
         sendChat();
@@ -1772,7 +1772,7 @@
         inp.style.height = 'auto';
 
         // Create a blank history record on the first message of a fresh chat
-        // (skip if already in a multi-source project chat — keyed by project_id)
+        // (skip if already in a multi-source project chat - keyed by project_id)
         const isProjectChat = activeProjectId && activeProjectSources > 1;
         if (!activeRecordId && !isProjectChat) {
             try {
@@ -1922,7 +1922,7 @@
             });
             footer.appendChild(copyBtn);
 
-            // ⊡ Select all (T3) — only for AI bubbles
+            // ⊡ Select all (T3) - only for AI bubbles
             if (role !== 'user') {
                 const selBtn = document.createElement('button');
                 selBtn.className = 'bubble-copy';
@@ -2226,7 +2226,7 @@
         badge.style.display = 'inline-flex';
         badge.style.color   = n > 5 ? 'var(--amber)' : 'var(--text-muted)';
         badge.title = n > 5
-            ? `Duży kontekst (${n} źródeł) — może spowolnić model`
+            ? `Duży kontekst (${n} źródeł) - może spowolnić model`
             : `Projekt: ${n} źródeł`;
     }
 
@@ -2276,7 +2276,7 @@
                     const card = document.createElement('div');
                     card.className = 'rep-stat-card';
                     const successPct = s.count ? Math.round(s.successes / s.count * 100) : 0;
-                    const tpsVal = s.avg_tps != null ? `${s.avg_tps} tok/s` : '—';
+                    const tpsVal = s.avg_tps != null ? `${s.avg_tps} tok/s` : '-';
                     card.innerHTML = `
                         <div class="rep-stat-name">${esc(s.display_name)}</div>
                         <div class="rep-stat-provider">${esc(s.provider)}</div>
@@ -2302,7 +2302,7 @@
                     const tr = document.createElement('tr');
                     tr.className = r.success ? '' : 'rep-row--err';
                     const timeSec = (r.timing_ms / 1000).toFixed(2);
-                    const tps = r.tps != null ? r.tps : '—';
+                    const tps = r.tps != null ? r.tps : '-';
                     const dt  = r.created_at ? r.created_at.slice(5, 16) : '';
                     tr.innerHTML = `
                         <td class="rep-td-model" title="${esc(r.display_name)}">${esc(r.display_name.slice(0,18))}</td>

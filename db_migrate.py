@@ -27,7 +27,7 @@ from datetime import datetime
 DB_DEFAULT = os.path.join(os.path.dirname(__file__), 'users.db')
 
 # ---------------------------------------------------------------------------
-# Migration definitions — each entry is (description, callable(cursor))
+# Migration definitions - each entry is (description, callable(cursor))
 # ---------------------------------------------------------------------------
 
 def _m_history_notes_model_used(c):
@@ -179,7 +179,7 @@ def _probe(conn, fn) -> bool:
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description='ProjectSTT — DB migration tool')
+    parser = argparse.ArgumentParser(description='ProjectSTT - DB migration tool')
     parser.add_argument('--db',    default=DB_DEFAULT, help='Path to users.db')
     parser.add_argument('--check', action='store_true',  help='Dry-run: show pending migrations only')
     args = parser.parse_args()

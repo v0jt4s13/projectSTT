@@ -137,8 +137,8 @@ DEFAULT_AI_MODELS = [
     {
         "provider": "openai",
         "model_type": "chat",
-        "display_name": "GPT-5.4",
-        "model_id": "gpt-5.4",
+        "display_name": "GPT-5.6-luna",
+        "model_id": "gpt-5.6-luna",
         "is_default": 1
     },
     {
@@ -312,7 +312,7 @@ MODEL_PRICING = {
     "meta-llama/llama-4-scout-17b-16e-instruct":  {"input": 0.11, "output": 0.34},
 }
 
-# Audio transcription pricing (USD per minute) — for models billed by duration, not tokens.
+# Audio transcription pricing (USD per minute) - for models billed by duration, not tokens.
 AUDIO_PRICING = {
     # OpenAI
     "whisper-1":                       0.006,
@@ -322,14 +322,16 @@ AUDIO_PRICING = {
     "whisper-large-v3-turbo":          0.04  / 60,
 }
 
-def resolve_pricing_key(model_name):
-    """Return the MODEL_PRICING key matching model_name (exact, then longest prefix)."""
+def resolve_pricing_key(model_name, pricing=None):
+    """Match effective pricing keys by exact name, then longest prefix."""
     if not model_name:
         return None
-    if model_name in MODEL_PRICING:
+    if pricing is None:
+        pricing = get_effective_model_pricing()
+    if model_name in pricing:
         return model_name
     best = None
-    for key in MODEL_PRICING:
+    for key in pricing:
         if model_name.startswith(key) and (best is None or len(key) > len(best)):
             best = key
     return best

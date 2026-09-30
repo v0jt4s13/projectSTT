@@ -1,4 +1,4 @@
-# Instrukcja API — System STT
+# Instrukcja API - System STT
 
 Dokumentacja endpointów dostępnych dla zewnętrznych serwisów i automatyzacji.
 
@@ -6,13 +6,13 @@ Dokumentacja endpointów dostępnych dla zewnętrznych serwisów i automatyzacji
 
 ## Autoryzacja
 
-API obsługuje dwie metody autoryzacji. Endpointy API są zwolnione z wymogu tokenu CSRF — do wyboru klucz API lub sesja.
+API obsługuje dwie metody autoryzacji. Endpointy API są zwolnione z wymogu tokenu CSRF - do wyboru klucz API lub sesja.
 
 ---
 
-### Metoda 1 — Klucz API (zalecana dla zewnętrznych serwisów)
+### Metoda 1 - Klucz API (zalecana dla zewnętrznych serwisów)
 
-Klucze generujesz w **Ustawienia → Klucze API**. Klucz jest widoczny tylko raz po wygenerowaniu — zapisz go bezpiecznie.
+Klucze generujesz w **Ustawienia → Klucze API**. Klucz jest widoczny tylko raz po wygenerowaniu - zapisz go bezpiecznie.
 
 Dołącz klucz do każdego żądania jako nagłówek HTTP:
 
@@ -44,8 +44,8 @@ Klucz można powiązać z konkretną domeną. Jeśli `allowed_origin` jest ustaw
 
 | Endpoint | Opis |
 |---|---|
-| `GET /api/keys` | Lista kluczy (bez wartości — klucz widoczny tylko przy tworzeniu) |
-| `POST /api/keys` | Wygeneruj nowy klucz; JSON: `{"name": "...", "allowed_origin": "https://example.com"}` — `allowed_origin` opcjonalne |
+| `GET /api/keys` | Lista kluczy (bez wartości - klucz widoczny tylko przy tworzeniu) |
+| `POST /api/keys` | Wygeneruj nowy klucz; JSON: `{"name": "...", "allowed_origin": "https://example.com"}` - `allowed_origin` opcjonalne |
 | `DELETE /api/keys/<id>` | Usuń klucz |
 
 **Przykładowa odpowiedź `POST /api/keys`:**
@@ -60,7 +60,7 @@ Klucz można powiązać z konkretną domeną. Jeśli `allowed_origin` jest ustaw
 
 ---
 
-### Metoda 2 — Sesja (dla aplikacji przeglądarkowych)
+### Metoda 2 - Sesja (dla aplikacji przeglądarkowych)
 
 Sesja ustawiana jest przez cookie po zalogowaniu.
 
@@ -160,7 +160,7 @@ Generuje notatki AI i opcjonalnie zapisuje wynik do historii.
 
 | Pole | Wymagane | Opis |
 |---|---|---|
-| `file` | \* | Plik audio (aac, flac, m4a, mp3, mp4, ogg, opus, wav, webm) — jeśli nie podano `youtube_url`, `webpage_url` ani `direct_text` |
+| `file` | \* | Plik audio (aac, flac, m4a, mp3, mp4, ogg, opus, wav, webm) - jeśli nie podano `youtube_url`, `webpage_url` ani `direct_text` |
 | `youtube_url` | \* | URL YouTube (zamiast pliku) |
 | `webpage_url` | \* | URL strony WWW (zamiast pliku) |
 | `direct_text` | \* | Tekst wklejony bezpośrednio (zamiast pliku) |
@@ -571,13 +571,13 @@ print("Odpowiedź AI:", answer["answer"])
 
 ## Przykład przepływu (n8n / Make)
 
-### Krok 1 — Logowanie (HTTP Request)
+### Krok 1 - Logowanie (HTTP Request)
 - Method: `POST`
 - URL: `http://localhost:8000/`
 - Body: `form-urlencoded` → `email`, `password`, `csrf_token`
 - Zapisz cookie sesji i CSRF token do zmiennych przepływu
 
-### Krok 2 — Transkrypcja YouTube (HTTP Request)
+### Krok 2 - Transkrypcja YouTube (HTTP Request)
 - Method: `POST`
 - URL: `http://localhost:8000/api/youtube/transcribe`
 - Headers: `X-CSRFToken: {{csrf_token}}`, `Content-Type: application/json`
@@ -593,7 +593,7 @@ print("Odpowiedź AI:", answer["answer"])
 }
 ```
 
-### Krok 3 — Pytanie do AI (HTTP Request)
+### Krok 3 - Pytanie do AI (HTTP Request)
 - Method: `POST`  
 - URL: `http://localhost:8000/ask-question`
 - Headers: `X-CSRFToken: {{csrf_token}}`, `Content-Type: application/json`

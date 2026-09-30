@@ -418,15 +418,15 @@
         function micErrMsg(err) {
             const n = err && err.name;
             if (n === 'NotAllowedError' || n === 'PermissionDeniedError')
-                return '🔒 Dostęp do mikrofonu zablokowany — zezwól w ustawieniach przeglądarki (ikona kłódki w pasku adresu) i odśwież stronę.';
+                return '🔒 Dostęp do mikrofonu zablokowany - zezwól w ustawieniach przeglądarki (ikona kłódki w pasku adresu) i odśwież stronę.';
             if (n === 'NotFoundError' || n === 'DevicesNotFoundError')
-                return '🎤 Nie wykryto mikrofonu — podłącz urządzenie audio i spróbuj ponownie.';
+                return '🎤 Nie wykryto mikrofonu - podłącz urządzenie audio i spróbuj ponownie.';
             if (n === 'NotReadableError' || n === 'TrackStartError')
-                return '⚠️ Mikrofon zajęty przez inną aplikację — zamknij inne programy używające mikrofonu.';
+                return '⚠️ Mikrofon zajęty przez inną aplikację - zamknij inne programy używające mikrofonu.';
             if (n === 'SecurityError')
-                return '🔐 Nagrywanie wymaga HTTPS — skontaktuj się z administratorem serwera.';
+                return '🔐 Nagrywanie wymaga HTTPS - skontaktuj się z administratorem serwera.';
             if (n === 'AbortError')
-                return '⏹ Nagrywanie przerwane przez przeglądarkę — spróbuj ponownie.';
+                return '⏹ Nagrywanie przerwane przez przeglądarkę - spróbuj ponownie.';
             return `Błąd mikrofonu (${n || 'nieznany'}): ${err && err.message || 'brak szczegółów'}`;
         }
 
@@ -817,7 +817,7 @@
             html = html.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (match, label, url) => {
                 return `<a href="${sanitizeLinkUrl(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
             });
-            // bare URLs — must run after markdown links to avoid double-processing
+            // bare URLs - must run after markdown links to avoid double-processing
             html = html.replace(/(^|[\s(>])((https?:\/\/)[^\s<)"]+)/g, (match, pre, url) => {
                 const safe = sanitizeLinkUrl(url);
                 return `${pre}<a href="${safe}" target="_blank" rel="noopener noreferrer">${shortenUrl(url)}</a>`;

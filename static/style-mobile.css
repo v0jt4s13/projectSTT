@@ -921,6 +921,7 @@ html {
 .bubble           { font-size: calc(14px * var(--font-scale)); }
 .notes-body-text,
 #notes-full       { font-size: calc(14px * var(--font-scale)); }
+#transc-full      { font-size: calc(14px * var(--font-scale)); }
 .cmp-card-body    { font-size: calc(13px * var(--font-scale)); }
 .hist-src-name,
 .hist-item-info > span { font-size: calc(13px * var(--font-scale)); }

@@ -13,6 +13,10 @@
       "input": 5.0,
       "output": 30.0
     },
+    "gpt-5.6-luna": {
+      "input": 0.20,
+      "output": 1.20
+    },
     "openai/gpt-oss-120b": {
       "input": 0.15,
       "output": 0.6
