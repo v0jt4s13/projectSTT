@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+Polish text (UI, docs, comments, commit messages) uses a plain hyphen `-`, never an em
+dash (`—`, U+2014) or en dash (`–`) - same rule as the other jdblayer repos
+(`app_moderacja/AGENTS.md`, `app_maildesk/AGENTS.md`).
+
 ## Running the app
 
 ```bash
