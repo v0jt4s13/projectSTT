@@ -152,6 +152,11 @@ if not _secret_key:
 app.secret_key = _secret_key
 app.config['SESSION_COOKIE_HTTPONLY'] = True
 app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+# Wlasna nazwa i sciezka: na ops02.jdblayer.com inne aplikacje Flask (np. maildesk)
+# uzywaja domyslnego "session" z Path=/ i nadpisuja sesje (blad CSRF przy logowaniu).
+app.config['SESSION_COOKIE_NAME'] = os.getenv('SESSION_COOKIE_NAME', 'projectstt_session')
+if os.getenv('SESSION_COOKIE_PATH'):
+    app.config['SESSION_COOKIE_PATH'] = os.getenv('SESSION_COOKIE_PATH')
 app.config['SESSION_COOKIE_SECURE'] = os.getenv('FLASK_ENV', 'development') == 'production'
 
 limiter = Limiter(
