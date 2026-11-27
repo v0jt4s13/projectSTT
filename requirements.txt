@@ -78,4 +78,5 @@ Werkzeug==3.1.8
 wrapt==2.2.1
 WTForms==3.2.2
 youtube-transcript-api==1.2.4
-yt-dlp==2026.3.17
+yt-dlp==2026.11.23
+yt-dlp-ejs==0.8.0
